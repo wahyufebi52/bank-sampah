@@ -1,0 +1,53 @@
+mutation CreateSeedData @transaction @auth(level: PUBLIC, insecureReason: "This mutation is used to seed the database with initial data and is safe to expose.") {
+  user_insertMany(data: [
+    {
+      id: "550e8400-e29b-41d4-a716-446655440000",
+      createdAt: "2024-04-29T12:00:00Z",
+      displayName: "Demo User 1",
+	  email: "demouser1@example.com",
+	  photoUrl: "https://example.com/demouser1.jpg"
+    },
+    {
+      id: "550e8400-e29b-41d4-a716-446655440001",
+      createdAt: "2024-04-29T13:00:00Z",
+      displayName: "Demo User 2",
+	  email: "demouser2@example.com",
+	  photoUrl: "https://example.com/demouser2.jpg"
+    }
+  ])
+  category_insertMany(data: [
+    {
+      id: "650e8400-e29b-41d4-a716-446655440002",
+      userId: "550e8400-e29b-41d4-a716-446655440000",
+      createdAt: "2024-04-29T14:00:00Z",
+      name: "Work",
+	  color: "blue"
+    },
+    {
+      id: "750e8400-e29b-41d4-a716-446655440003",
+      userId: "550e8400-e29b-41d4-a716-446655440001",
+      createdAt: "2024-04-29T15:00:00Z",
+      name: "Personal",
+	  color: "red"
+    }
+  ])
+  task_insertMany(data: [
+    {
+      id: "850e8400-e29b-41d4-a716-446655440004",
+      categoryId: "650e8400-e29b-41d4-a716-446655440002",
+      userId: "550e8400-e29b-41d4-a716-446655440000",
+      createdAt: "2024-04-29T16:00:00Z",
+      description: "Finish Report",
+      status: "In Progress"
+    },
+    {
+      id: "950e8400-e29b-41d4-a716-446655440005",
+      categoryId: "750e8400-e29b-41d4-a716-446655440003",
+      userId: "550e8400-e29b-41d4-a716-446655440001",
+      createdAt: "2024-04-29T17:00:00Z",
+      description: "Grocery Shopping",
+      status: "To Do",
+	  dueDate: "2024-05-01"
+    }
+  ])
+}

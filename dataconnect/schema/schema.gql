@@ -1,0 +1,22 @@
+type User @table {
+  displayName: String!
+  createdAt: Timestamp!
+  email: String
+  photoUrl: String
+}
+
+type Task @table {
+  description: String!
+  status: String!
+  createdAt: Timestamp!
+  dueDate: Date
+  category: Category
+  user: User
+}
+
+type Category @table {
+  name: String!
+  createdAt: Timestamp!
+  color: String
+  user: User
+}

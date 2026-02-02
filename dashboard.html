@@ -1,0 +1,106 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Dashboard | Bank Sampah Sutra Ungu RW 04</title>
+
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="firebase.js"></script>
+
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <header>
+      <h2>Bank Sampah Sutra Ungu RW 04</h2>
+      <button onclick="logout()">Logout</button>
+    </header>
+
+    <div class="container">
+      <div class="card">
+        <h3>Import Excel</h3>
+        <input type="file" id="excelFile" />
+        <button onclick="importExcel()">Import</button>
+        <p>Sheet: <b>INPUT_DATA</b></p>
+      </div>
+
+      <div class="card">
+        <h3>Input Manual</h3>
+        <input id="nasabah" placeholder="Nama Nasabah" />
+        <input id="kategori" placeholder="Kategori" />
+        <input id="berat" type="number" placeholder="Berat (kg)" />
+        <input id="harga" type="number" placeholder="Harga/kg" />
+        <button onclick="simpan()">Simpan</button>
+      </div>
+
+      <div class="card">
+        <h3>Grafik Bulanan</h3>
+        <canvas id="chart"></canvas>
+      </div>
+    </div>
+
+    <script>
+      auth.onAuthStateChanged((u) => {
+        if (!u) location = "index.html";
+        loadChart();
+      });
+
+      function simpan() {
+        db.collection("transaksi")
+          .add({
+            nasabah: nasabah.value,
+            kategori: kategori.value,
+            berat: +berat.value,
+            harga: +harga.value,
+            tanggal: new Date(),
+          })
+          .then(loadChart);
+      }
+
+      function importExcel() {
+        const file = excelFile.files[0];
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const wb = XLSX.read(e.target.result, { type: "array" });
+          const sheet = wb.Sheets["INPUT_DATA"];
+          const data = XLSX.utils.sheet_to_json(sheet);
+          data.forEach((r) => {
+            db.collection("transaksi").add({
+              nasabah: r.NamaNasabah,
+              kategori: r.Kategori,
+              berat: +r.Berat,
+              harga: +r.Harga,
+              tanggal: new Date(r.Tanggal),
+            });
+          });
+          alert("Import berhasil");
+          loadChart();
+        };
+        reader.readAsArrayBuffer(file);
+      }
+
+      async function loadChart() {
+        const s = await db.collection("transaksi").get();
+        let m = {};
+        s.forEach((d) => {
+          const b = d.data().tanggal.toDate().getMonth() + 1;
+          m[b] = (m[b] || 0) + d.data().berat;
+        });
+        new Chart(chart, {
+          type: "bar",
+          data: {
+            labels: Object.keys(m),
+            datasets: [{ data: Object.values(m) }],
+          },
+        });
+      }
+
+      function logout() {
+        auth.signOut().then(() => (location = "index.html"));
+      }
+    </script>
+  </body>
+</html>

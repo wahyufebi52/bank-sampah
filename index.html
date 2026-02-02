@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Login | Bank Sampah Sutra Ungu RW 04</title>
+
+    <!-- Firebase -->
+    <script src="firebase.js"></script>
+  </head>
+
+  <body
+    style="
+      font-family: Arial, sans-serif;
+      background: #e8f5e9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    "
+  >
+    <div
+      style="
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        text-align: center;
+        width: 320px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+      "
+    >
+      <h2>Bank Sampah Sutra Ungu RW 04</h2>
+      <button
+        onclick="loginGoogle()"
+        style="padding: 12px; width: 100%; font-size: 16px; cursor: pointer"
+      >
+        Login Google
+      </button>
+    </div>
+
+    <script>
+      function loginGoogle() {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        auth.signInWithRedirect(provider);
+      }
+
+      // INI PENTING: AMBIL HASIL LOGIN
+      auth
+        .getRedirectResult()
+        .then((result) => {
+          if (result.user) {
+            alert("LOGIN BERHASIL");
+            console.log("USER:", result.user);
+          }
+        })
+        .catch((error) => {
+          alert("ERROR: " + error.message);
+          console.error(error);
+        });
+    </script>
+  </body>
+</html>

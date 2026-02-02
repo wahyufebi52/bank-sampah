@@ -1,0 +1,28 @@
+mutation CreateUser @auth(level: USER) {
+  user_insert(data: {
+    displayName: "New User",
+    createdAt: "2024-07-04T00:00:00Z",
+    id_expr: "uuidV4()"
+  })
+}
+
+query ListTasks @auth(level: USER) {
+  tasks {
+    id
+    description
+    status
+  }
+}
+
+mutation UpdateTask($id: UUID!, $status: String!) @auth(level: USER) {
+  task_update(id: $id, data: {
+    status: $status
+  })
+}
+
+query ListPublicUsers @auth(level: PUBLIC, insecureReason: "This operation is safe to expose to the public") {
+  users {
+    id
+    displayName
+  }
+}
